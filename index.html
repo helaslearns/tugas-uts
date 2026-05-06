@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Who Is Jesus To Me?</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    /* ── Reset & Variables ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream:   #f5f0e8;
+      --parchment: #ede5d0;
+      --gold:    #b8952a;
+      --gold-lt: #d4af5a;
+      --ink:     #1e1a14;
+      --ink-mid: #3d3628;
+      --ink-soft:#6b6050;
+      --white:   #ffffff;
+      --shadow:  rgba(30,26,20,.18);
+    }
+
+    html, body {
+      height: 100%;
+      font-family: 'Jost', sans-serif;
+      background: var(--cream);
+      color: var(--ink);
+    }
+
+    #login-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(ellipse at 20% 30%, rgba(184,149,42,.12) 0%, transparent 55%),
+        radial-gradient(ellipse at 80% 70%, rgba(184,149,42,.08) 0%, transparent 55%),
+        var(--ink);
+      /* subtle cross-hatch texture */
+      background-image:
+        radial-gradient(ellipse at 20% 30%, rgba(184,149,42,.15) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 70%, rgba(184,149,42,.10) 0%, transparent 50%),
+        repeating-linear-gradient(
+          45deg,
+          transparent,
+          transparent 40px,
+          rgba(255,255,255,.012) 40px,
+          rgba(255,255,255,.012) 41px
+        ),
+        linear-gradient(160deg, #1a1610 0%, #0e0c08 100%);
+    }
+
+    .login-box {
+      width: min(420px, 92vw);
+      background: var(--cream);
+      border: 1px solid rgba(184,149,42,.35);
+      box-shadow: 0 32px 80px rgba(0,0,0,.55), 0 0 0 1px rgba(184,149,42,.1) inset;
+      padding: 52px 44px 44px;
+      position: relative;
+      animation: loginRise .7s cubic-bezier(.22,1,.36,1) both;
+    }
+
+    @keyframes loginRise {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* decorative corner lines */
+    .login-box::before,
+    .login-box::after {
+      content: '';
+      position: absolute;
+      width: 28px; height: 28px;
+      border-color: var(--gold);
+      border-style: solid;
+    }
+    .login-box::before { top: 12px; left: 12px; border-width: 1px 0 0 1px; }
+    .login-box::after  { bottom: 12px; right: 12px; border-width: 0 1px 1px 0; }
+
+    .login-icon {
+      text-align: center;
+      margin-bottom: 6px;
+      font-size: 26px;
+      color: var(--gold);
+      letter-spacing: .15em;
+    }
+
+    .login-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.65rem;
+      font-weight: 400;
+      text-align: center;
+      color: var(--ink);
+      line-height: 1.25;
+      margin-bottom: 4px;
+    }
+
+    .login-subtitle {
+      font-size: .72rem;
+      font-weight: 300;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    .field {
+      margin-bottom: 18px;
+    }
+
+    .field label {
+      display: block;
+      font-size: .68rem;
+      font-weight: 500;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      margin-bottom: 7px;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid rgba(30,26,20,.2);
+      background: var(--white);
+      font-family: 'Jost', sans-serif;
+      font-size: .9rem;
+      color: var(--ink);
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+    }
+
+    .field input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(184,149,42,.12);
+    }
+
+    .login-btn {
+      width: 100%;
+      margin-top: 8px;
+      padding: 13px;
+      background: var(--ink);
+      color: var(--gold-lt);
+      border: 1px solid var(--gold);
+      font-family: 'Jost', sans-serif;
+      font-size: .78rem;
+      font-weight: 500;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background .2s, color .2s;
+    }
+
+    .login-btn:hover {
+      background: var(--gold);
+      color: var(--ink);
+    }
+
+    #login-error {
+      display: none;
+      margin-top: 14px;
+      font-size: .78rem;
+      color: #c0392b;
+      text-align: center;
+      letter-spacing: .04em;
+    }
+
+    /* ══════════════════════════════════════════
+       MAIN PAGE
+    ══════════════════════════════════════════ */
+    #main-page {
+      display: none;
+      min-height: 100vh;
+    }
+
+    /* — Header — */
+    header {
+      text-align: center;
+      padding: 72px 24px 56px;
+      position: relative;
+      border-bottom: 1px solid rgba(30,26,20,.12);
+    }
+
+    header::before {
+      content: '✦';
+      display: block;
+      font-size: 1rem;
+      color: var(--gold);
+      margin-bottom: 18px;
+      letter-spacing: .5em;
+    }
+
+    .site-label {
+      font-size: .68rem;
+      font-weight: 500;
+      letter-spacing: .26em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.4rem, 6vw, 4rem);
+      font-weight: 300;
+      line-height: 1.15;
+      color: var(--ink);
+      max-width: 680px;
+      margin: 0 auto 18px;
+    }
+
+    h1 em {
+      font-style: italic;
+      color: var(--gold);
+    }
+
+    .header-meta {
+      font-size: .76rem;
+      color: var(--ink-soft);
+      letter-spacing: .1em;
+    }
+
+    /* gold divider */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      max-width: 240px;
+      margin: 28px auto 0;
+    }
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+    .divider span { font-size: .7rem; color: var(--gold); }
+
+    /* — Cards Container — */
+    .cards {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 64px 24px 96px;
+      display: flex;
+      flex-direction: column;
+      gap: 64px;
+    }
+
+    /* — Individual Card — */
+    .card {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      background: var(--white);
+      box-shadow: 0 4px 32px var(--shadow);
+      border: 1px solid rgba(30,26,20,.07);
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity .7s ease, transform .7s ease;
+    }
+
+    .card.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Even index: image right, text left */
+    .card:nth-child(even) { flex-direction: row; }
+    /* Odd index: image left, text right */
+    .card:nth-child(odd) .card-image  { order: 1; }
+    .card:nth-child(odd) .card-body   { order: 2; }
+    .card:nth-child(even) .card-image { order: 2; }
+    .card:nth-child(even) .card-body  { order: 1; }
+
+    .card-image {
+      position: relative;
+      min-height: 320px;
+      overflow: hidden;
+      background: var(--parchment);
+    }
+
+    .card-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform .6s ease;
+    }
+
+    .card:hover .card-image img {
+      transform: scale(1.04);
+    }
+
+    /* placeholder when no image */
+    .card-image .placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      color: var(--ink-soft);
+      font-size: .72rem;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+
+    .card-image .placeholder svg {
+      width: 36px; height: 36px;
+      opacity: .35;
+    }
+
+    /* gold accent bar */
+    .card-image::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--gold), var(--gold-lt));
+    }
+
+    .card-body {
+      padding: 44px 44px 44px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .card-number {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 3.5rem;
+      font-weight: 300;
+      color: var(--parchment);
+      line-height: 1;
+      margin-bottom: 12px;
+      user-select: none;
+    }
+
+    .card-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.55rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 18px;
+      line-height: 1.25;
+    }
+
+    .card-title::after {
+      content: '';
+      display: block;
+      width: 36px;
+      height: 2px;
+      background: var(--gold);
+      margin-top: 12px;
+    }
+
+    .card-text {
+      font-size: .93rem;
+      line-height: 1.85;
+      color: var(--ink-mid);
+      font-weight: 300;
+      text-align: justify;
+    }
+
+    /* — Footer — */
+    footer {
+      text-align: center;
+      padding: 32px 24px;
+      border-top: 1px solid rgba(30,26,20,.1);
+      font-size: .72rem;
+      letter-spacing: .12em;
+      color: var(--ink-soft);
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 680px) {
+      .card {
+        grid-template-columns: 1fr;
+      }
+      .card:nth-child(odd)  .card-image,
+      .card:nth-child(even) .card-image { order: 0; }
+      .card:nth-child(odd)  .card-body,
+      .card:nth-child(even) .card-body  { order: 1; }
+      .card-image { min-height: 220px; }
+      .card-body  { padding: 30px 28px; }
+    }
+
+    /* ── Music Player ── */
+    #music-player {
+      position: fixed;
+      bottom: 28px;
+      left: 28px;
+      z-index: 100;
+      width: 260px;
+      background: var(--white);
+      border: 1px solid rgba(30,26,20,.1);
+      box-shadow: 0 8px 32px var(--shadow);
+      padding: 16px 18px;
+      animation: slideUp .5s cubic-bezier(.22,1,.36,1) both;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .music-label {
+      font-size: .62rem;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      margin-bottom: 10px;
+    }
+
+    .music-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .music-artist {
+      font-size: .75rem;
+      color: var(--ink-soft);
+      margin-bottom: 12px;
+    }
+
+    .music-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .music-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--ink);
+      padding: 0;
+      line-height: 1;
+      transition: color .2s;
+    }
+
+    .music-btn:hover { color: var(--gold); }
+    .music-btn svg { width: 18px; height: 18px; }
+
+    .music-progress {
+      flex: 1;
+      height: 2px;
+      background: var(--parchment);
+      position: relative;
+      cursor: pointer;
+    }
+
+    .music-progress-fill {
+      height: 100%;
+      background: var(--gold);
+      width: 0%;
+      transition: width .5s linear;
+      pointer-events: none;
+    }
+
+    .music-time {
+      font-size: .65rem;
+      color: var(--ink-soft);
+      min-width: 32px;
+      text-align: right;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     LOGIN SCREEN
+══════════════════════════════════════════ -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-icon">✦</div>
+    <h2 class="login-title">Akses Terbatas</h2>
+    <p class="login-subtitle">Refleksi Helas</p>
+
+    <div class="field">
+      <label for="username">Username</label>
+      <input type="text" id="username" placeholder="Enter username" autocomplete="username"/>
+    </div>
+    <div class="field">
+      <label for="password">Password</label>
+      <input type="password" id="password" placeholder="Enter password" autocomplete="current-password"/>
+    </div>
+
+    <button class="login-btn" onclick="doLogin()">Enter</button>
+    <div id="login-error">Password atau Username tidak valid.</div>
+  </div>
+</div> 
+
+<!-- ══════════════════════════════════════════
+     MAIN PAGE
+══════════════════════════════════════════ -->
+
+<!-- ── Music Player ── -->
+<div id="music-player">
+  <p class="music-label">♪ Now Playing</p>
+  <p class="music-title" id="music-title">Agnus Dei (Adagio for Strings Op. 11)</p>
+  <p class="music-artist" id="music-artist">Samuel Barber</p>
+  <div class="music-controls">
+    <button class="music-btn" onclick="togglePlay()" id="play-btn">
+      <svg id="play-icon" viewBox="0 0 24 24" fill="currentColor">
+        <rect x="6" y="4" width="4" height="16"/>
+        <rect x="14" y="4" width="4" height="16"/>
+      </svg>
+        <polygon points="5,3 19,12 5,21"/>
+      </svg>
+    </button>
+    <div class="music-progress" onclick="seekMusic(event)" id="progress-bar">
+      <div class="music-progress-fill" id="progress-fill"></div>
+    </div>
+    <span class="music-time" id="music-time">0:00</span>
+  </div>
+  <audio id="audio-player" src="Agnus Dei.mp3" autoplay loop></audio>
+</div>
+
+<div id="main-page">
+  <header>
+    <p class="site-label">Personal Reflection · Tugas Pendidikan Agama Katolik</p>
+    <h1>Siapakah <em>Yesus</em><br>Bagiku?</h1>
+    <p class="header-meta">oleh Niceforus Helas &nbsp;·&nbsp; K3525037 &nbsp;·&nbsp; Pendidikan Agama Katolik</p>
+    <div class="divider"><span>✦</span></div>
+  </header>
+
+  <section class="cards" id="cards-container">
+
+    <!--
+    ═══════════════════════════════════════════════════
+    HOW TO ADD A NEW CARD:
+
+    Copy the block below, paste after the last </article>,
+    then edit:
+      - data-src   →  path to your image, e.g. images/photo2.jpg
+      - card-title →  section heading
+      - card-text  →  your paragraph(s)
+
+    Card numbering & alternating layout happen automatically.
+    ═══════════════════════════════════════════════════
+
+    <article class="card">
+      <div class="card-image">
+        <img data-src="images/YOURIMAGE.jpg" alt="Description" />
+      </div>
+      <div class="card-body">
+        <div class="card-number"></div>
+        <h2 class="card-title">Section Title</h2>
+        <p class="card-text">
+          Your paragraph here…
+        </p>
+      </div>
+    </article>
+    -->
+
+    <!-- ── Card 1 ── -->
+    <article class="card">
+      <div class="card-image">
+        <img data-src="images/card1.jpg" alt="An encounter with Jesus" />
+      </div>
+      <div class="card-body">
+        <div class="card-number"></div>
+        <h2 class="card-title">A Personal Encounter</h2>
+        <p class="card-text">
+          Hingga di titik ini, Yesus tak pernah menjadi sosok sejarah yang jauh bagi saya. Dia adalah sosok yang begitu nyata
+          dan dekat bagi saya secara personal. Saya tumbuh di sebuah keluarga katolik, yaitu ketika iman dilatih secara implisit
+          namun nyata dan tulus. Saya ingat dengan jelas bahwa saya memahami Yesus seperti anak kecil yang memahami bahasa ibu (<em>mother tongue</em>).
+          Setiap perayaan misteri-Nya, baik kecil maupun besar, selalu menjadi tata bahasa yang membentuk cara saya memahami dunia, diri saya sendiri, dan hubungan saya dengan Tuhan. 
+          Saya tidak pernah merasa perlu untuk "mengenal" Yesus lebih dalam, karena Dia sudah begitu dekat dan nyata bagi saya sejak awal.
+          Begitupun awalnya saya berpikir tentang memahami Yesus dalam diri saya, bukan sebagai seorang Katolik saja, melainkan saya sendiri.
+        </p>
+      </div>
+    </article>
+
+    <!-- ── Card 2 ── -->
+    <article class="card">
+      <div class="card-image">
+        <img data-src="images/card2.jpg" alt="Jesus in The Bible" />
+      </div>
+      <div class="card-body">
+        <div class="card-number"></div>
+        <h2 class="card-title">According to The Prophecy</h2>
+        <p class="card-text">
+          Identitas Yesus Kristus dalam bingkai Kitab Suci merupakan sebuah simfoni teologis yang menjembatani 
+          nubuatan kuno dengan realitas inkarnasi yang radikal. Beliau bukan sekadar sosok historis, melainkan 
+          personifikasi dari janji "Imanuel" yang disuarakan Nabi Yesaya—sebuah misteri ilahi yang kemudian 
+          menemukan resonansinya dalam pengakuan fundamental Simon Petrus bahwa Ia adalah Mesias, Anak Allah 
+          yang hidup. Esensi-Nya melampaui batasan temporal sebagai Logos atau Firman yang kekal; sebagaimana 
+          dicatat oleh Yohanes, Ia adalah arsitek kosmik yang melalui-Nya segala sesuatu dijadikan, sekaligus 
+          Firman yang memilih untuk membatasi diri dalam kemanusiaan. Dalam diri Yesus, seluruh narasi besar 
+          keselamatan mencapai puncaknya: Ia merajut kembali garis keturunan Daud sebagai Raja yang kekal, 
+          menggenapi fungsi imamat menurut ordo Melkisedek yang melampaui hukum lahiriah, dan tampil sebagai 
+          Nabi yang suaranya telah diantisipasi sejak masa Musa, menyatukan seluruh otoritas surgawi dan duniawi 
+          dalam satu pribadi yang utuh.
+        </p>
+      </div>
+    </article>
+
+    <!-- ── Card 3 ── -->
+    <article class="card">
+      <div class="card-image">
+        <img data-src="images/card3.jpg" alt="Jesus as mercy" />
+      </div>
+      <div class="card-body">
+        <div class="card-number"></div>
+        <h2 class="card-title">A Challenge, but a Blessing</h2>
+        <p class="card-text">
+          Perjalanan hidup saya yang penuh dinamika ini menajadi saksi bisu dari kasih karunia Yesus yang tak terbatas.
+          Tahun lalu, saya mengalami pergumulan hebat tentang masa depan saya. Hari itu adalah hari pengumuman SNBP dan
+          saya belum diterima di perguruan tinggi pilihan saya. Tentu, saya merasa sedih dan kecewa, mengingat saya belum
+          mempersiapkan apapun untuk SNBT, yaitu seleksi selanjutnya untuk masuk perguruan tinggi. Hal ini diperparah dengan 
+          keadaan personal dan sosial saya pada saat itu. Kondisi mental saya yang belum stabil setelah mengetahui bahwa
+          pacar saya saat itu mulai berpaling dari saya, menjalin sebuah hubungan dengan orang lain. Saya pun tertekan, apalagi
+          dengan situasi dan kondisi saat itu, ketika saya dipasrahi tanggung jawab untuk memimpin panitia acara kelulusan serta
+          bekerja paruh waktu. Jadwal saya yang sangat ketat dan rasa bersalah karena belum dapat meluangkan waktu untuk pacar 
+          saya saat itu hingga ia merasa diabaikan memicu rasa bersalah dan ragu dalam diri saya. Pengalaman ini tentu menjadi
+          pukulan keras bagi saya.
+        </p>
+      </div>
+    </article>
+
+    <!-- ── Card 4 ── -->
+    <article class="card">
+      <div class="card-image">
+        <img data-src="images/card4.jpg" alt="Jesus as truth" />
+      </div>
+      <div class="card-body">
+        <div class="card-number"></div>
+        <h2 class="card-title">A Mercy yet An Invitation</h2>
+        <p class="card-text">
+          Saya tenggelam ke dalam keputusasaan dan tidak ada tempat untuk bercerita. Hari dimana saya mendapatkan pengumuman
+          mengecewakan di SNBP menjadi pengalaman yang paling saya ingat. Setelah pengumuman itu, saya murka dengan diri saya
+          sendiri dengan Tuhan. Saya mengumpat dan tidak ragu untuk menyalahkan Tuhan dengan kata-kata yang sangat tidak pantas.
+          Saya mengakhiri semuanya denga pacar saya saat itu, saya mengumpat kepada Tuhan, saya menyesal telah mengenal Yesus, dan
+          saya menyesal telah menjadi seorang Katolik. Saya menganggap semuanya percuma, saya merasa Tuhan telah membuang saya sehingga
+          saya bepikir untuk membuang Tuhan dalam hidup saya. Saya sangat membenci Tuhan. Saat itu adalah masa prapaskah dan tepat 3 hari
+          setelah kejadian tersebut, teman saya mengajak saya untuk mengaku dosa karena ada jadwal pengakuan dosa di sekolah.
+        </p>
+      </div>
+    </article>
+
+    <!-- ── Card 5 ── -->
+    <article class="card">
+      <div class="card-image">
+        <img data-src="images/card5.jpg" alt="Jesus as hope" />
+      </div>
+      <div class="card-body">
+        <div class="card-number"></div>
+        <h2 class="card-title">A Living Hope from The <em>Holy Mother</em></h2>
+        <p class="card-text">
+          Pengakuan Dosa itu adalah pengakuan dosa terbaik dan terburuk saya. Saya dapat mengakui semua dosa-dosa saya, namun tidak seperti 
+          pengakuan dosa yang sebelumnya, saya tidak dapat merasakan pendampingan Yesus di dalam diri saya. Saya pun mengurung diri di kamar kos saya
+          sembari merefleksikan berbagai kejadian yang telah saya alami terhadap Yesus. Saya sadar bahwa bahkan sebelum pengumuman itu, saya telah 
+          membuang Yesus dalam hidup saya. Seminggu setelah pengakuan dosa tersebut, saya memulai doa novena kepada Sang Bunda untuk meminta pengampunan karena
+          saya telah menghujat Yesus, putranya. Setiap malam seusai menulis jurnal dan refleksi, saya mendoakan devosi tersebut, memohon kehadiran Yesus kembali
+          dalam usaha saya mempersiapkan SNBT, serangkaian ujian akhir jenjang, dan kesuksesan acara kelulusan saya. Saya paham bahwa selama ini Yesus adalah partner itu,
+          yang selalu hadir dengan nasihat, solusi, dan semangat bagi saya untuk mencari jalan tengah yang baik. Berkat Sang Bunda, Yesus datang kembali dan mulai menuntun 
+          kembali kehidupan saya setelah itu.
+        </p>
+      </div>
+    </article>
+
+    <!-- ── Card 6 ── -->
+    <article class="card">
+      <div class="card-image">
+        <img data-src="images/card6.jpg" alt="Jesus as hope" />
+      </div>
+      <div class="card-body">
+        <div class="card-number"></div>
+        <h2 class="card-title">Stairway to Heaven</h2>
+        <p class="card-text">
+          Atas berkat pengampunan dari Allah dan perantaraan Bunda Maria, saya dapat berdamai dengan kondisi dan fokus memperbaiki diri saya.
+          Saya dapat berdamai dengan kondisi dan melanjutkan dinamika dan proses saya dengan penuh harapan dan semangat. Pengalaman ini membentuk
+          interpretasi beru tentang Yesus. Yesus adalah seorang partner bagi saya, tidak ada seorangpun di dunia ini mampu memahami saya sepenuh hati dan
+          selalu mengingatkan saya untuk terus bertahan di jalan-Nya. Ia selalu datang di waktu yang tepat, selalu merindukanku apapun kondisinya, dan Ia selalu
+          menjadi sahabat yang merangkul saya dengan kasih. Dialah Yesus, sebuah berkat, sebuah pengampunan dan harapan yang hidup. <em>"Libera me de sanguinibus, Deus, Deus salutis meae:
+          et exsultabit lingua mea justitiam tuam."</em>
+        </p>
+      </div>
+    </article>
+
+  </section>
+
+  <footer>
+    <p>Tugas Refleksi Personal Niceforus Helas Nuver &nbsp;✦&nbsp; Universitas Sebelas Maret &nbsp;✦&nbsp; 2026</p>
+  </footer>
+</div><!-- /#main-page -->
+
+<script>
+  /* ══════════════════════════════════════════
+     CLIENT-SIDE CREDENTIAL CHECK
+     (nginx .htpasswd is the real gate;
+      this just provides the UI experience)
+  ══════════════════════════════════════════ */
+
+  // These values are hashed on the server via .htpasswd.
+  // For the JS UI gate we do a simple check — nginx handles
+  // real authentication via HTTP Basic Auth / .htpasswd.
+  // When nginx prompts for credentials, this page never loads.
+  // The form below is an aesthetic layer for the /private/ sub-path pattern.
+
+  const USERS = {
+    // 'username': 'password'  — change these to match your .htpasswd
+    'student': 'yourpassword123',
+    'professor': 'profpassword456',
+  };
+
+  function doLogin() {
+    const u = document.getElementById('username').value.trim();
+    const p = document.getElementById('password').value;
+    const err = document.getElementById('login-error');
+
+    if (USERS[u] && USERS[u] === p) {
+      document.getElementById('login-screen').style.display = 'none';
+      document.getElementById('main-page').style.display = 'block';
+      initPage();
+    } else {
+      err.style.display = 'block';
+      document.getElementById('password').value = '';
+    }
+  }
+
+  // Allow Enter key to submit
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter') doLogin();
+  });
+
+  /* ══════════════════════════════════════════
+     PAGE INITIALISATION
+  ══════════════════════════════════════════ */
+  function initPage() {
+    numberCards();
+    lazyLoadImages();
+    observeCards();
+  }
+
+  /* Auto-number cards */
+  function numberCards() {
+    const numbers = document.querySelectorAll('.card-number');
+    numbers.forEach((el, i) => {
+      el.textContent = String(i + 1).padStart(2, '0');
+    });
+  }
+
+  /* Lazy-load images; show placeholder if missing */
+  function lazyLoadImages() {
+    document.querySelectorAll('.card-image img[data-src]').forEach(img => {
+      img.onload = () => img.removeAttribute('data-src');
+      img.onerror = () => {
+        const wrapper = img.parentElement;
+        img.remove();
+        wrapper.innerHTML = `
+          <div class="placeholder">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+              <rect x="3" y="3" width="18" height="18" rx="2"/>
+              <circle cx="8.5" cy="8.5" r="1.5"/>
+              <polyline points="21 15 16 10 5 21"/>
+            </svg>
+            <span>image / ${wrapper.querySelector ? '' : ''}place image here</span>
+          </div>`;
+      };
+      img.src = img.dataset.src;
+    });
+  }
+
+  /* Scroll-triggered reveal */
+  function observeCards() {
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+          io.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.card').forEach(c => io.observe(c));
+  }
+
+  const audio = document.getElementById('audio-player');
+  const playIcon = document.getElementById('play-icon');
+  const progressFill = document.getElementById('progress-fill');
+  const musicTime = document.getElementById('music-time');
+
+  // Pull song metadata from the audio file automatically
+  audio.addEventListener('loadedmetadata', () => {
+    document.getElementById('music-title').textContent =
+      audio.title || 'Agnus Dei (Adagio for Strings Op. 11)';
+    document.getElementById('music-artist').textContent =
+      audio.artist || 'Samuel Barber';
+  });
+
+  function togglePlay() {
+    if (audio.paused) {
+      audio.play();
+      playIcon.innerHTML = '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
+    } else {
+      audio.pause();
+      playIcon.innerHTML = '<polygon points="5,3 19,12 5,21"/>';
+    }
+  }
+
+  audio.addEventListener('timeupdate', () => {
+    if (!audio.duration) return;
+    const pct = (audio.currentTime / audio.duration) * 100;
+    progressFill.style.width = pct + '%';
+    const m = Math.floor(audio.currentTime / 60);
+    const s = String(Math.floor(audio.currentTime % 60)).padStart(2, '0');
+    musicTime.textContent = `${m}:${s}`;
+  });
+
+  function seekMusic(e) {
+    const bar = document.getElementById('progress-bar');
+    const ratio = e.offsetX / bar.offsetWidth;
+    audio.currentTime = ratio * audio.duration;
+  }
+</script>
+</body>
+</html>
